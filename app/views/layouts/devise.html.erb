@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Pheno Hunter — Sign in</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= vite_client_tag %>
+    <%= vite_stylesheet_tag "application" %>
+  </head>
+  <body class="min-h-screen bg-gray-950 text-gray-100">
+    <main class="max-w-md mx-auto p-8 mt-12 bg-gray-900 rounded-lg">
+      <h1 class="text-2xl font-bold text-green-400 mb-6">Pheno Hunter</h1>
+      <% if notice %><p class="bg-green-900 text-green-300 px-4 py-2 rounded mb-4"><%= notice %></p><% end %>
+      <% if alert %><p class="bg-red-900 text-red-300 px-4 py-2 rounded mb-4"><%= alert %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

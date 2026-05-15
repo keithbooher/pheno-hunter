@@ -1,40 +1,37 @@
 class StrainsController < ApplicationController
-  before_action :set_strain, only: [:show, :edit, :update, :destroy]
+  skip_before_action :verify_authenticity_token, only: [:create, :update, :destroy]
+  before_action :authenticate_user!
+  before_action :set_strain, only: [:show, :update, :destroy]
 
   def index
     @strains = Strain.order(name: :asc)
+    render json: @strains
   end
 
   def show
-  end
-
-  def new
-    @strain = Strain.new
+    render json: @strain
   end
 
   def create
     @strain = Strain.new(strain_params)
     if @strain.save
-      redirect_to @strain, notice: "Strain created."
+      render json: @strain, status: :created
     else
-      render :new, status: :unprocessable_entity
+      render json: { errors: @strain.errors.full_messages }, status: :unprocessable_entity
     end
-  end
-
-  def edit
   end
 
   def update
     if @strain.update(strain_params)
-      redirect_to @strain, notice: "Strain updated."
+      render json: @strain
     else
-      render :edit, status: :unprocessable_entity
+      render json: { errors: @strain.errors.full_messages }, status: :unprocessable_entity
     end
   end
 
   def destroy
     @strain.destroy
-    redirect_to strains_path, notice: "Strain deleted."
+    head :no_content
   end
 
   private

@@ -1,40 +1,37 @@
 class TraitsController < ApplicationController
-  before_action :set_trait, only: [:show, :edit, :update, :destroy]
+  skip_before_action :verify_authenticity_token, only: [:create, :update, :destroy]
+  before_action :authenticate_user!
+  before_action :set_trait, only: [:show, :update, :destroy]
 
   def index
     @traits = Trait.order(:name)
+    render json: @traits
   end
 
   def show
-  end
-
-  def new
-    @trait = Trait.new
+    render json: @trait
   end
 
   def create
     @trait = Trait.new(trait_params)
     if @trait.save
-      redirect_to @trait, notice: "Trait created."
+      render json: @trait, status: :created
     else
-      render :new, status: :unprocessable_entity
+      render json: { errors: @trait.errors.full_messages }, status: :unprocessable_entity
     end
-  end
-
-  def edit
   end
 
   def update
     if @trait.update(trait_params)
-      redirect_to @trait, notice: "Trait updated."
+      render json: @trait
     else
-      render :edit, status: :unprocessable_entity
+      render json: { errors: @trait.errors.full_messages }, status: :unprocessable_entity
     end
   end
 
   def destroy
     @trait.destroy
-    redirect_to traits_path, notice: "Trait deleted."
+    head :no_content
   end
 
   private

@@ -1,40 +1,37 @@
 class RubricsController < ApplicationController
-  before_action :set_rubric, only: [:show, :edit, :update, :destroy]
+  skip_before_action :verify_authenticity_token, only: [:create, :update, :destroy]
+  before_action :authenticate_user!
+  before_action :set_rubric, only: [:show, :update, :destroy]
 
   def index
     @rubrics = Rubric.includes(:rubric_traits).order(:name)
+    render json: @rubrics.as_json(include: :rubric_traits)
   end
 
   def show
-  end
-
-  def new
-    @rubric = Rubric.new
+    render json: @rubric.as_json(include: :rubric_traits)
   end
 
   def create
     @rubric = Rubric.new(rubric_params)
     if @rubric.save
-      redirect_to @rubric, notice: "Rubric created."
+      render json: @rubric, status: :created
     else
-      render :new, status: :unprocessable_entity
+      render json: { errors: @rubric.errors.full_messages }, status: :unprocessable_entity
     end
-  end
-
-  def edit
   end
 
   def update
     if @rubric.update(rubric_params)
-      redirect_to @rubric, notice: "Rubric updated."
+      render json: @rubric
     else
-      render :edit, status: :unprocessable_entity
+      render json: { errors: @rubric.errors.full_messages }, status: :unprocessable_entity
     end
   end
 
   def destroy
     @rubric.destroy
-    redirect_to rubrics_path, notice: "Rubric deleted."
+    head :no_content
   end
 
   private

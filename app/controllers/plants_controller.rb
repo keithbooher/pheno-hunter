@@ -1,51 +1,44 @@
 class PlantsController < ApplicationController
-  before_action :set_plant, only: [:show, :edit, :update, :destroy, :promote_to_keeper]
+  skip_before_action :verify_authenticity_token, only: [:create, :update, :destroy, :promote_to_keeper]
+  before_action :authenticate_user!
+  before_action :set_plant, only: [:show, :update, :destroy, :promote_to_keeper]
 
   def index
     @plants = Plant.includes(:strain).order(created_at: :desc)
+    render json: @plants
   end
 
   def show
-    @genetic_profile = @plant.genetic_profile
-  end
-
-  def new
-    @plant = Plant.new
-    @strains = Strain.order(:name)
+    render json: @plant.as_json.merge(genetic_profile: @plant.genetic_profile)
   end
 
   def create
     @plant = Plant.new(plant_params)
     if @plant.save
-      redirect_to @plant, notice: "Plant created."
+      render json: @plant, status: :created
     else
-      @strains = Strain.order(:name)
-      render :new, status: :unprocessable_entity
+      render json: { errors: @plant.errors.full_messages }, status: :unprocessable_entity
     end
-  end
-
-  def edit
-    @strains = Strain.order(:name)
   end
 
   def update
     if @plant.update(plant_params)
-      redirect_to @plant, notice: "Plant updated."
+      render json: @plant
     else
-      @strains = Strain.order(:name)
-      render :edit, status: :unprocessable_entity
+      render json: { errors: @plant.errors.full_messages }, status: :unprocessable_entity
     end
   end
 
   def destroy
     @plant.destroy
-    redirect_to plants_path, notice: "Plant deleted."
+    head :no_content
   end
 
   def promote_to_keeper
-    @plant.update(is_keeper: true, keeper_name: params[:keeper_name].presence || "#{@plant.strain&.name} ##{@plant.id}")
+    keeper_name = params[:keeper_name].presence || "#{@plant.strain&.name} ##{@plant.id}"
+    @plant.update!(is_keeper: true, keeper_name: keeper_name)
     @plant.create_genetic_profile! unless @plant.genetic_profile
-    redirect_to @plant, notice: "Promoted to keeper."
+    render json: @plant
   end
 
   private

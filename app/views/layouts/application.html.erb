@@ -1,44 +1,16 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>PhenoHunter</title>
+    <title>Pheno Hunter</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
-    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
+    <%= vite_client_tag %>
+    <%= vite_react_refresh_tag %>
+    <%= vite_stylesheet_tag "application" %>
+    <%= vite_javascript_tag "application.jsx" %>
   </head>
-
-  <body class="bg-gray-50 text-gray-900">
-    <% if user_signed_in? %>
-      <nav class="bg-green-800 text-white px-4 py-3 shadow">
-        <div class="flex flex-wrap items-center justify-between max-w-7xl mx-auto">
-          <div class="flex flex-wrap items-center gap-4">
-            <%= link_to "PhenoHunter", root_path, class: "font-bold text-lg" %>
-            <%= link_to "Dashboard", root_path, class: "hover:underline" %>
-            <%= link_to "Strains", strains_path, class: "hover:underline" %>
-            <%= link_to "Plants", plants_path, class: "hover:underline" %>
-            <%= link_to "Grows", grows_path, class: "hover:underline" %>
-            <%= link_to "Hunts", pheno_hunts_path, class: "hover:underline" %>
-            <%= link_to "Crosses", crosses_path, class: "hover:underline" %>
-            <%= link_to "Traits", traits_path, class: "hover:underline" %>
-            <%= link_to "Rubrics", rubrics_path, class: "hover:underline" %>
-            <%= link_to "Punnett", punnett_path, class: "hover:underline" %>
-          </div>
-          <div class="flex items-center gap-3 text-sm">
-            <span><%= current_user.email %></span>
-            <%= button_to "Sign out", destroy_user_session_path, method: :delete,
-                  class: "bg-green-700 hover:bg-green-600 px-3 py-1 rounded" %>
-          </div>
-        </div>
-      </nav>
-    <% end %>
-
-    <main class="max-w-7xl mx-auto p-6">
-      <% if notice %><p class="bg-green-100 text-green-800 px-4 py-2 rounded mb-4"><%= notice %></p><% end %>
-      <% if alert %><p class="bg-red-100 text-red-800 px-4 py-2 rounded mb-4"><%= alert %></p><% end %>
-      <%= yield %>
-    </main>
+  <body>
+    <div id="root"></div>
   </body>
 </html>

@@ -1,46 +1,40 @@
 class CrossesController < ApplicationController
-  before_action :set_cross, only: [:show, :edit, :update, :destroy]
+  skip_before_action :verify_authenticity_token, only: [:create, :update, :destroy]
+  before_action :authenticate_user!
+  before_action :set_cross, only: [:show, :update, :destroy]
 
   def index
     @crosses = Cross.order(created_at: :desc)
+    render json: @crosses
   end
 
   def show
-    @seed_batches = @cross.seed_batches
-    @predictions = @cross.predictions
-  end
-
-  def new
-    @cross = Cross.new
-    @strains = Strain.order(:name)
+    render json: @cross.as_json.merge(
+      seed_batches: @cross.seed_batches,
+      predictions: @cross.predictions
+    )
   end
 
   def create
     @cross = Cross.new(cross_params)
     if @cross.save
-      redirect_to @cross, notice: "Cross created."
+      render json: @cross, status: :created
     else
-      @strains = Strain.order(:name)
-      render :new, status: :unprocessable_entity
+      render json: { errors: @cross.errors.full_messages }, status: :unprocessable_entity
     end
-  end
-
-  def edit
-    @strains = Strain.order(:name)
   end
 
   def update
     if @cross.update(cross_params)
-      redirect_to @cross, notice: "Cross updated."
+      render json: @cross
     else
-      @strains = Strain.order(:name)
-      render :edit, status: :unprocessable_entity
+      render json: { errors: @cross.errors.full_messages }, status: :unprocessable_entity
     end
   end
 
   def destroy
     @cross.destroy
-    redirect_to crosses_path, notice: "Cross deleted."
+    head :no_content
   end
 
   private
