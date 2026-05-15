@@ -1,0 +1,12 @@
+<%= form_with(model: pheno_hunt, class: "space-y-4 max-w-2xl") do |f| %>
+  <% if pheno_hunt.errors.any? %>
+    <div class="bg-red-100 text-red-800 p-3 rounded"><%= pheno_hunt.errors.full_messages.join(", ") %></div>
+  <% end %>
+  <div><%= f.label :name %><%= f.text_field :name, class: "border rounded p-2 w-full" %></div>
+  <div><%= f.label :grow_id %><%= f.collection_select :grow_id, @grows, :id, :name, {}, class: "border rounded p-2 w-full" %></div>
+  <div><%= f.label :status %><%= f.text_field :status, class: "border rounded p-2 w-full" %></div>
+  <div><%= f.label :started_at %><%= f.date_field :started_at, class: "border rounded p-2 block" %></div>
+  <div><%= f.label :completed_at %><%= f.date_field :completed_at, class: "border rounded p-2 block" %></div>
+  <div><%= f.label :notes %><%= f.text_area :notes, rows: 3, class: "border rounded p-2 w-full" %></div>
+  <%= f.submit class: "bg-green-700 text-white px-4 py-2 rounded" %>
+<% end %>

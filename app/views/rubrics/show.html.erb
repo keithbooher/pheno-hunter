@@ -1,0 +1,11 @@
+<div class="space-y-4">
+  <h1 class="text-3xl font-bold"><%= @rubric.name %></h1>
+  <p><%= @rubric.description %></p>
+  <h2 class="text-xl font-semibold">Traits</h2>
+  <ul class="bg-white shadow rounded divide-y">
+    <% @rubric.rubric_traits.each do |t| %>
+      <li class="p-3"><%= t.trait_name %> (weight <%= t.weight %>, <%= t.stage %>)</li>
+    <% end %>
+  </ul>
+  <%= link_to "Back", rubrics_path, class: "text-green-700 hover:underline" %>
+</div>

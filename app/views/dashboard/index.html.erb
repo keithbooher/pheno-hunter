@@ -1,0 +1,66 @@
+<div class="space-y-6">
+  <h1 class="text-3xl font-bold">PhenoHunter Dashboard</h1>
+  <p class="text-gray-600">Cannabis plant breeding tracker — POC.</p>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <% @counts.each do |label, value| %>
+      <div class="bg-white shadow rounded p-4">
+        <div class="text-3xl font-bold text-green-700"><%= value %></div>
+        <div class="text-sm text-gray-600 uppercase tracking-wide"><%= label.to_s.humanize %></div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white shadow rounded p-4">
+      <h2 class="text-lg font-semibold mb-2">Library</h2>
+      <ul class="space-y-1">
+        <li><%= link_to "Strains", strains_path, class: "text-green-700 hover:underline" %></li>
+        <li><%= link_to "Plants", plants_path, class: "text-green-700 hover:underline" %></li>
+        <li><%= link_to "Traits", traits_path, class: "text-green-700 hover:underline" %></li>
+        <li><%= link_to "Rubrics", rubrics_path, class: "text-green-700 hover:underline" %></li>
+      </ul>
+    </div>
+    <div class="bg-white shadow rounded p-4">
+      <h2 class="text-lg font-semibold mb-2">Breeding</h2>
+      <ul class="space-y-1">
+        <li><%= link_to "Crosses", crosses_path, class: "text-green-700 hover:underline" %></li>
+        <li><%= link_to "Grows", grows_path, class: "text-green-700 hover:underline" %></li>
+        <li><%= link_to "Pheno Hunts", pheno_hunts_path, class: "text-green-700 hover:underline" %></li>
+      </ul>
+    </div>
+    <div class="bg-white shadow rounded p-4">
+      <h2 class="text-lg font-semibold mb-2">Tools</h2>
+      <ul class="space-y-1">
+        <li><%= link_to "Punnett Calculator", punnett_path, class: "text-green-700 hover:underline" %></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-white shadow rounded p-4">
+      <h2 class="text-lg font-semibold mb-2">Recent Grows</h2>
+      <% if @recent_grows.any? %>
+        <ul class="divide-y">
+          <% @recent_grows.each do |g| %>
+            <li class="py-2"><%= link_to g.name, g, class: "text-green-700 hover:underline" %> <span class="text-xs text-gray-500">— <%= g.stage %></span></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-gray-500">No grows yet.</p>
+      <% end %>
+    </div>
+    <div class="bg-white shadow rounded p-4">
+      <h2 class="text-lg font-semibold mb-2">Recent Hunts</h2>
+      <% if @recent_hunts.any? %>
+        <ul class="divide-y">
+          <% @recent_hunts.each do |h| %>
+            <li class="py-2"><%= link_to h.name, h, class: "text-green-700 hover:underline" %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-gray-500">No hunts yet.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

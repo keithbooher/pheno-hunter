@@ -1,0 +1,15 @@
+<%= form_with(model: trait, class: "space-y-4 max-w-2xl") do |f| %>
+  <% if trait.errors.any? %>
+    <div class="bg-red-100 text-red-800 p-3 rounded"><%= trait.errors.full_messages.join(", ") %></div>
+  <% end %>
+  <div><%= f.label :name %><%= f.text_field :name, class: "border rounded p-2 w-full" %></div>
+  <div><%= f.label :category %><%= f.text_field :category, class: "border rounded p-2 w-full", placeholder: "cannabinoid / morphology / agronomic / sex / color" %></div>
+  <div><%= f.label :inheritance_type %><%= f.text_field :inheritance_type, class: "border rounded p-2 w-full", placeholder: "mendelian / codominant / polygenic" %></div>
+  <div><%= f.label :allele_notation %><%= f.text_field :allele_notation, class: "border rounded p-2 w-full", placeholder: "e.g. B_T / B_D" %></div>
+  <div><%= f.label :phenotype_map, "Phenotype map (JSON)" %>
+    <% raw_val = trait.phenotype_map.is_a?(Hash) ? trait.phenotype_map.to_json : trait.phenotype_map %>
+    <%= f.text_area :phenotype_map, rows: 4, class: "border rounded p-2 w-full font-mono text-xs", value: raw_val %>
+  </div>
+  <div><%= f.label :description %><%= f.text_area :description, rows: 3, class: "border rounded p-2 w-full" %></div>
+  <%= f.submit class: "bg-green-700 text-white px-4 py-2 rounded" %>
+<% end %>

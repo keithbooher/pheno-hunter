@@ -1,0 +1,90 @@
+<div class="space-y-6">
+  <h1 class="text-3xl font-bold">Punnett Calculator</h1>
+  <p class="text-gray-600">Monohybrid (single-locus) Mendelian cross. Enter parental alleles separated by space, comma, or slash.</p>
+
+  <%= form_with(url: punnett_calculate_path, method: :post, class: "space-y-4 max-w-2xl bg-white shadow rounded p-4") do |f| %>
+    <div>
+      <%= label_tag :trait_id, "Trait (optional, for phenotype map)" %>
+      <%= select_tag :trait_id, options_from_collection_for_select(@traits, :id, :name, @trait&.id), include_blank: "— (use B-locus default) —", class: "border rounded p-2 w-full" %>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <%= label_tag :plant_a_id, "Parent A (Plant — optional)" %>
+        <%= select_tag :plant_a_id, options_from_collection_for_select(@plants, :id, :name, @plant_a&.id), include_blank: true, class: "border rounded p-2 w-full" %>
+        <%= label_tag :parent_a_alleles, "Parent A alleles" %>
+        <%= text_field_tag :parent_a_alleles, params[:parent_a_alleles] || "B_T B_D", class: "border rounded p-2 w-full font-mono" %>
+      </div>
+      <div>
+        <%= label_tag :plant_b_id, "Parent B (Plant — optional)" %>
+        <%= select_tag :plant_b_id, options_from_collection_for_select(@plants, :id, :name, @plant_b&.id), include_blank: true, class: "border rounded p-2 w-full" %>
+        <%= label_tag :parent_b_alleles, "Parent B alleles" %>
+        <%= text_field_tag :parent_b_alleles, params[:parent_b_alleles] || "B_T B_T", class: "border rounded p-2 w-full font-mono" %>
+      </div>
+    </div>
+    <%= submit_tag "Calculate", class: "bg-green-700 text-white px-4 py-2 rounded" %>
+  <% end %>
+
+  <% if @result %>
+    <div class="bg-white shadow rounded p-4 space-y-4">
+      <h2 class="text-2xl font-bold">Result</h2>
+      <p class="text-sm text-gray-600">Cross: <span class="font-mono"><%= @parent_a_alleles.join('/') %></span> × <span class="font-mono"><%= @parent_b_alleles.join('/') %></span></p>
+
+      <table class="border-collapse">
+        <thead>
+          <tr>
+            <th></th>
+            <% @parent_b_alleles.each do |al| %>
+              <th class="border p-3 font-mono bg-gray-200"><%= al %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% @result[:grid].each_with_index do |row, i| %>
+            <tr>
+              <th class="border p-3 font-mono bg-gray-200"><%= @parent_a_alleles[i] %></th>
+              <% row.each do |cell| %>
+                <td class="border p-4 text-center font-mono <%= genotype_color(cell[:genotype]) %>">
+                  <div class="font-bold"><%= cell[:genotype] %></div>
+                  <% phen = PunnettCalculator.phenotype_for(cell[:genotype], @phenotype_map) %>
+                  <% if phen %><div class="text-xs text-gray-700"><%= phen %></div><% end %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <div>
+        <h3 class="text-lg font-semibold">Genotype frequencies</h3>
+        <ul class="space-y-1">
+          <% @result[:frequency].each do |g, pct| %>
+            <li class="font-mono"><%= g %>: <span class="font-bold"><%= (pct * 100).round(0) %>%</span></li>
+          <% end %>
+        </ul>
+      </div>
+
+      <div class="bg-blue-50 border-l-4 border-blue-400 p-3 text-sm">
+        <strong>Educational note:</strong>
+        <% if @result[:frequency].values.sort == [0.25, 0.5, 0.25] %>
+          Classic 1:2:1 Mendelian segregation (codominant). Both parents are heterozygous — offspring split into homozygous-A : heterozygous : homozygous-B.
+        <% elsif @result[:frequency].values.include?(0.5) %>
+          50:50 split — one parent is homozygous, the other heterozygous. Half the offspring inherit one allele, half the other.
+        <% elsif @result[:frequency].values == [1.0] %>
+          All offspring are genetically identical (both parents homozygous for the same genotype).
+        <% else %>
+          Cross result rendered above.
+        <% end %>
+      </div>
+
+      <% if @plant_a && @plant_b %>
+        <%= form_with(url: cross_predictions_path(cross_id: 1), method: :post, local: true, class: "border-t pt-3") do |f| %>
+          <%= hidden_field_tag :plant_a_id, @plant_a.id %>
+          <%= hidden_field_tag :plant_b_id, @plant_b.id %>
+          <%= hidden_field_tag :trait_id, @trait&.id %>
+          <%= hidden_field_tag "parent_a_alleles", @parent_a_alleles.join("/") %>
+          <%= hidden_field_tag "parent_b_alleles", @parent_b_alleles.join("/") %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

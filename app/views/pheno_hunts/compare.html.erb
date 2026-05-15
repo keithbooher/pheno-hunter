@@ -1,0 +1,18 @@
+<div class="space-y-4">
+  <h1 class="text-3xl font-bold">Compare</h1>
+  <div class="grid grid-cols-<%= [@hunt_plants.count, 1].max %> gap-4">
+    <% @hunt_plants.each do |hp| %>
+      <div class="bg-white shadow rounded p-4">
+        <h2 class="text-lg font-semibold"><%= hp.plant.name %></h2>
+        <ul class="text-sm">
+          <% hp.pheno_scores.each do |ps| %>
+            <li class="mt-2 font-semibold"><%= ps.stage %></li>
+            <% ps.pheno_score_values.each do |v| %>
+              <li class="text-xs"><%= v.rubric_trait&.trait_name %>: <%= v.score %></li>
+            <% end %>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+<div class="space-y-4">
+  <div class="flex justify-between items-center">
+    <h1 class="text-3xl font-bold">Grows</h1>
+    <%= link_to "+ New Grow", new_grow_path, class: "bg-green-700 text-white px-4 py-2 rounded" %>
+  </div>
+  <div class="bg-white shadow rounded overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-100">
+        <tr><th class="text-left p-3">Name</th><th class="text-left p-3">Status</th>
+            <th class="text-left p-3">Stage</th><th class="text-left p-3">Medium</th>
+            <th class="text-left p-3">Start</th><th class="text-left p-3"></th></tr>
+      </thead>
+      <tbody>
+        <% @grows.each do |g| %>
+          <tr class="border-t hover:bg-gray-50">
+            <td class="p-3"><%= link_to g.name, g, class: "text-green-700 hover:underline" %></td>
+            <td class="p-3"><%= g.status %></td>
+            <td class="p-3"><%= g.stage %></td>
+            <td class="p-3"><%= g.medium %></td>
+            <td class="p-3"><%= g.start_date %></td>
+            <td class="p-3"><%= link_to "Edit", edit_grow_path(g), class: "text-blue-600" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

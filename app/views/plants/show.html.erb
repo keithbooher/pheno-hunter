@@ -1,0 +1,40 @@
+<div class="space-y-4">
+  <div class="flex justify-between">
+    <h1 class="text-3xl font-bold"><%= @plant.name %>
+      <% if @plant.is_keeper %><span class="bg-yellow-200 text-yellow-900 text-sm rounded px-2 ml-2">KEEPER</span><% end %>
+    </h1>
+    <div class="flex gap-2">
+      <%= link_to "Edit", edit_plant_path(@plant), class: "bg-blue-600 text-white px-3 py-1 rounded" %>
+      <% unless @plant.is_keeper %>
+        <%= button_to "Promote to Keeper", promote_to_keeper_plant_path(@plant), method: :post,
+              class: "bg-yellow-500 text-white px-3 py-1 rounded" %>
+      <% end %>
+    </div>
+  </div>
+  <div class="bg-white shadow rounded p-4 space-y-1">
+    <p><strong>Code:</strong> <%= @plant.plant_code %></p>
+    <p><strong>Strain:</strong> <%= link_to @plant.strain&.name, @plant.strain if @plant.strain %></p>
+    <p><strong>Status:</strong> <%= @plant.status %></p>
+    <p><strong>Sex:</strong> <%= @plant.sex %> (observed: <%= @plant.observed_sex %>)</p>
+    <p><strong>Born:</strong> <%= @plant.born_on %></p>
+    <p><strong>Harvested:</strong> <%= @plant.harvested_on %></p>
+    <p><strong>Tags:</strong> <%= @plant.tags %></p>
+    <% if @plant.is_keeper %>
+      <p><strong>Keeper codename:</strong> <%= @plant.keeper_name %></p>
+    <% end %>
+    <p><strong>Notes:</strong> <%= simple_format(@plant.notes.to_s) %></p>
+  </div>
+  <% if @plant.genetic_profile %>
+    <div class="bg-white shadow rounded p-4">
+      <h2 class="text-lg font-semibold">Genetic Profile</h2>
+      <p>Stability score: <%= @plant.genetic_profile.stability_score %></p>
+      <p>Trait expressions:</p>
+      <ul class="list-disc pl-6">
+        <% @plant.genetic_profile.trait_expressions.includes(:trait).each do |te| %>
+          <li><%= te.trait.name %>: <%= te.observed_phenotype %> (<%= te.inferred_genotype %>, <%= te.confidence %>)</li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <%= link_to "Back to plants", plants_path, class: "text-green-700 hover:underline" %>
+</div>
